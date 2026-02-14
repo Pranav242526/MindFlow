@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodFlow Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --joy: #FFD93D;
+            --calm: #6BCF9F;
+            --sad: #6B9BD1;
+            --angry: #FF6B6B;
+            --anxious: #B57EDC;
+            --excited: #FF9F40;
+            --bg-dark: #0F1419;
+            --bg-card: #1A1F2E;
+            --text-primary: #E8EAED;
+            --text-secondary: #9AA0A6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 450px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--joy) 0%, var(--excited) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--joy);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--joy) 0%, var(--excited) 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 1.25rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 217, 61, 0.4);
+        }
+
+        .error-message {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid var(--angry);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--joy) 0%, var(--excited) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .admin-nav {
+            background: var(--bg-card);
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--joy) 0%, var(--excited) 100%);
+            color: var(--bg-dark);
+            border-color: transparent;
+        }
+
+        .admin-content {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'DM Serif Display', serif;
+            background: linear-gradient(135deg, var(--joy) 0%, var(--calm) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-trend {
+            font-size: 0.85rem;
+            color: var(--calm);
+            margin-top: 0.5rem;
+        }
+
+        /* Data Tables */
+        .data-table {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, var(--calm) 0%, var(--joy) 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            color: var(--bg-dark);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(107, 207, 159, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .emotion-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .emotion-joy { background: var(--joy); color: var(--bg-dark); }
+        .emotion-calm { background: var(--calm); color: var(--bg-dark); }
+        .emotion-sad { background: var(--sad); color: var(--bg-dark); }
+        .emotion-angry { background: var(--angry); color: var(--bg-dark); }
+        .emotion-anxious { background: var(--anxious); color: var(--bg-dark); }
+        .emotion-excited { background: var(--excited); color: var(--bg-dark); }
+
+        .view-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* User Detail Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--joy);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            font-weight: 600;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            background: rgba(255, 217, 61, 0.2);
+            border: 1px solid var(--joy);
+            border-radius: 16px;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .emotion-chart {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            height: 300px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, var(--joy), var(--excited));
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 1rem 0.5rem;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+
+        .bar-value {
+            color: var(--bg-dark);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -2rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .admin-nav {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-header">
+                <h1 class="login-title">MoodFlow Admin</h1>
+                <p class="login-subtitle">Access your dashboard</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+                <div class="error-message" id="errorMessage">Invalid credentials. Try again.</div>
+            </form>
+            <p style="margin-top: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
+                Default: TeamMabbu1234 / teammabbu5678
+            </p>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h1>MoodFlow Admin Panel</h1>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="admin-nav">
+            <button class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="nav-tab" onclick="switchTab('users')">👥 Users</button>
+            <button class="nav-tab" onclick="switchTab('entries')">📝 Emotion Entries</button>
+            <button class="nav-tab" onclick="switchTab('analytics')">📈 Analytics</button>
+        </div>
+
+        <div class="admin-content">
+            <!-- Dashboard Tab -->
+            <div class="tab-panel active" id="dashboardTab">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Users</div>
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-trend">All registered users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Entries</div>
+                        <div class="stat-value" id="totalEntries">0</div>
+                        <div class="stat-trend">Emotion tracking logs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg. Intensity</div>
+                        <div class="stat-value" id="avgIntensity">0</div>
+                        <div class="stat-trend">Out of 10</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Most Common Emotion</div>
+                        <div class="stat-value" id="topEmotion">-</div>
+                        <div class="stat-trend">Across all users</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">Emotion Distribution</div>
+                    <div class="emotion-chart" id="emotionChart"></div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div class="tab-panel" id="usersTab">
+                <div class="data-table">
+                    <div class="table-header">
+                        <h2 class="table-title">All Users</h2>
+                        <button class="export-btn" onclick="exportUsers()">📥 Export CSV</button>
+                    </div>
+                    <div id="usersTableContainer"></div>
+                </div>
+            </div>
+
+            <!-- Entries Tab -->
+            <div class="tab-panel" id="entriesTab">
+                <div class="data-table">
+                    <div class="table-header">
+                        <h2 class="table-title">Emotion Entries</h2>
+                        <button class="export-btn" onclick="exportEntries()">📥 Export CSV</button>
+                    </div>
+                    <div id="entriesTableContainer"></div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-panel" id="analyticsTab">
+                <h2 style="margin-bottom: 2rem; font-size: 2rem; font-family: 'DM Serif Display', serif;">Detailed Analytics</h2>
+                
+                <div class="chart-container">
+                    <div class="chart-title">Entries Over Time</div>
+                    <div id="timelineChart">
+                        <canvas id="timelineCanvas" width="100%" height="300"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">User Insights</div>
+                    <div id="userInsights"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Detail Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalUserName">User Details</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalUserContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication
+        const ADMIN_USERNAME = 'TeamMabbu1234';
+        const ADMIN_PASSWORD = 'teammabbu5678';
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').classList.add('active');
+                loadDashboard();
+            } else {
+                document.getElementById('errorMessage').classList.add('show');
+            }
+        });
+
+        function logout() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('adminPanel').classList.remove('active');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('errorMessage').classList.remove('show');
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab panels
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            // Load tab content
+            if (tabName === 'dashboard') loadDashboard();
+            if (tabName === 'users') loadUsers();
+            if (tabName === 'entries') loadEntries();
+            if (tabName === 'analytics') loadAnalytics();
+        }
+
+        // Get all data from localStorage
+        function getAllUserData() {
+            const users = [];
+            const entries = [];
+
+            // Since we're using a single profile in localStorage
+            const profile = JSON.parse(localStorage.getItem('moodflowProfile'));
+            const userEntries = JSON.parse(localStorage.getItem('moodflowEntries')) || [];
+
+            if (profile) {
+                users.push({
+                    ...profile,
+                    entriesCount: userEntries.length
+                });
+                entries.push(...userEntries.map(entry => ({
+                    ...entry,
+                    userName: profile.name
+                })));
+            }
+
+            return { users, entries };
+        }
+
+        // Dashboard
+        function loadDashboard() {
+            const { users, entries } = getAllUserData();
+
+            // Update stats
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalEntries').textContent = entries.length;
+
+            if (entries.length > 0) {
+                const avgIntensity = (entries.reduce((sum, e) => sum + e.intensity, 0) / entries.length).toFixed(1);
+                document.getElementById('avgIntensity').textContent = avgIntensity;
+
+                // Most common emotion
+                const emotionCounts = {};
+                entries.forEach(entry => {
+                    emotionCounts[entry.emotion] = (emotionCounts[entry.emotion] || 0) + 1;
+                });
+                const topEmotion = Object.keys(emotionCounts).reduce((a, b) => 
+                    emotionCounts[a] > emotionCounts[b] ? a : b
+                );
+                const emotionEmojis = {
+                    joy: '😊', calm: '😌', sad: '😢', angry: '😠', anxious: '😰', excited: '🤩'
+                };
+                document.getElementById('topEmotion').textContent = emotionEmojis[topEmotion] || topEmotion;
+
+                // Emotion chart
+                renderEmotionChart(emotionCounts);
+            }
+        }
+
+        function renderEmotionChart(emotionCounts) {
+            const emotions = ['joy', 'calm', 'excited', 'sad', 'anxious', 'angry'];
+            const colors = {
+                joy: '#FFD93D',
+                calm: '#6BCF9F',
+                sad: '#6B9BD1',
+                angry: '#FF6B6B',
+                anxious: '#B57EDC',
+                excited: '#FF9F40'
+            };
+            const labels = {
+                joy: 'Joyful',
+                calm: 'Calm',
+                sad: 'Sad',
+                angry: 'Angry',
+                anxious: 'Anxious',
+                excited: 'Excited'
+            };
+
+            const maxCount = Math.max(...Object.values(emotionCounts), 1);
+            const chartHTML = emotions.map(emotion => {
+                const count = emotionCounts[emotion] || 0;
+                const height = (count / maxCount) * 100;
+                return `
+                    <div class="chart-bar" style="height: ${height}%; background: linear-gradient(to top, ${colors[emotion]}, ${colors[emotion]}dd);">
+                        <span class="bar-value">${count}</span>
+                        <span class="bar-label">${labels[emotion]}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('emotionChart').innerHTML = chartHTML;
+        }
+
+        // Users Table
+        function loadUsers() {
+            const { users } = getAllUserData();
+
+            if (users.length === 0) {
+                document.getElementById('usersTableContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">👥</div>
+                        <p>No users registered yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Role/Status</th>
+                            <th>Hobbies</th>
+                            <th>Entries</th>
+                            <th>Joined</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${users.map(user => `
+                            <tr>
+                                <td><strong>${user.name}</strong></td>
+                                <td>${user.relation}</td>
+                                <td>${user.hobbies.slice(0, 3).join(', ') || 'None'}</td>
+                                <td>${user.entriesCount}</td>
+                                <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                                <td>
+                                    <button class="view-btn" onclick='viewUser(${JSON.stringify(user).replace(/'/g, "&#39;")})'>
+                                        View Details
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('usersTableContainer').innerHTML = tableHTML;
+        }
+
+        // Entries Table
+        function loadEntries() {
+            const { entries } = getAllUserData();
+
+            if (entries.length === 0) {
+                document.getElementById('entriesTableContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <p>No emotion entries yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedEntries = entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            const tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Emotion</th>
+                            <th>Intensity</th>
+                            <th>Note</th>
+                            <th>Date/Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sortedEntries.map(entry => `
+                            <tr>
+                                <td><strong>${entry.userName}</strong></td>
+                                <td><span class="emotion-badge emotion-${entry.emotion}">${entry.emotion}</span></td>
+                                <td>${entry.intensity}/10</td>
+                                <td>${entry.note || '<em style="color: var(--text-secondary);">No note</em>'}</td>
+                                <td>${new Date(entry.timestamp).toLocaleString()}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('entriesTableContainer').innerHTML = tableHTML;
+        }
+
+        // Analytics
+        function loadAnalytics() {
+            const { users, entries } = getAllUserData();
+
+            if (entries.length === 0) {
+                document.getElementById('userInsights').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <p>Not enough data for analytics</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group entries by date
+            const entriesByDate = {};
+            entries.forEach(entry => {
+                const date = new Date(entry.timestamp).toLocaleDateString();
+                entriesByDate[date] = (entriesByDate[date] || 0) + 1;
+            });
+
+            // User insights
+            const insightsHTML = `
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Total Sessions</div>
+                        <div class="detail-value">${Object.keys(entriesByDate).length} days</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Avg. Entries/Day</div>
+                        <div class="detail-value">${(entries.length / Object.keys(entriesByDate).length).toFixed(1)}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Peak Activity</div>
+                        <div class="detail-value">${Object.entries(entriesByDate).sort((a, b) => b[1] - a[1])[0]?.[0] || 'N/A'}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Engagement Rate</div>
+                        <div class="detail-value">${users.length > 0 ? '100%' : '0%'}</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('userInsights').innerHTML = insightsHTML;
+        }
+
+        // View User Details Modal
+        function viewUser(user) {
+            document.getElementById('modalUserName').textContent = user.name + "'s Profile";
+            
+            const contentHTML = `
+                <div class="detail-section">
+                    <div class="section-title">Personal Information</div>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Name</div>
+                            <div class="detail-value">${user.name}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">About</div>
+                            <div class="detail-value">${user.relation}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Studies/Focus</div>
+                            <div class="detail-value">${user.studies || 'Not specified'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Joined</div>
+                            <div class="detail-value">${new Date(user.createdAt).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="section-title">Hobbies</div>
+                    <div class="tag-list">
+                        ${user.hobbies.length > 0 ? user.hobbies.map(h => `<span class="tag">${h}</span>`).join('') : '<em style="color: var(--text-secondary);">No hobbies specified</em>'}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="section-title">Interests</div>
+                    <div class="tag-list">
+                        ${user.interests.length > 0 ? user.interests.map(i => `<span class="tag">${i}</span>`).join('') : '<em style="color: var(--text-secondary);">No interests specified</em>'}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="section-title">Activities</div>
+                    <div class="tag-list">
+                        ${user.activities.length > 0 ? user.activities.map(a => `<span class="tag">${a}</span>`).join('') : '<em style="color: var(--text-secondary);">No activities specified</em>'}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="section-title">Goals</div>
+                    <div class="detail-value">${user.goals || '<em style="color: var(--text-secondary);">No goals specified</em>'}</div>
+                </div>
+
+                ${user.notes ? `
+                <div class="detail-section">
+                    <div class="section-title">Additional Notes</div>
+                    <div class="detail-value">${user.notes}</div>
+                </div>
+                ` : ''}
+            `;
+
+            document.getElementById('modalUserContent').innerHTML = contentHTML;
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        // Export Functions
+        function exportUsers() {
+            const { users } = getAllUserData();
+            
+            if (users.length === 0) {
+                alert('No users to export');
+                return;
+            }
+
+            const csv = [
+                ['Name', 'Role', 'Hobbies', 'Interests', 'Studies', 'Goals', 'Joined'],
+                ...users.map(u => [
+                    u.name,
+                    u.relation,
+                    u.hobbies.join('; '),
+                    u.interests.join('; '),
+                    u.studies || '',
+                    u.goals || '',
+                    new Date(u.createdAt).toLocaleDateString()
+                ])
+            ].map(row => row.join(',')).join('\n');
+
+            downloadCSV(csv, 'moodflow-users.csv');
+        }
+
+        function exportEntries() {
+            const { entries } = getAllUserData();
+            
+            if (entries.length === 0) {
+                alert('No entries to export');
+                return;
+            }
+
+            const csv = [
+                ['User', 'Emotion', 'Intensity', 'Note', 'Timestamp'],
+                ...entries.map(e => [
+                    e.userName,
+                    e.emotion,
+                    e.intensity,
+                    (e.note || '').replace(/,/g, ';'),
+                    new Date(e.timestamp).toISOString()
+                ])
+            ].map(row => row.join(',')).join('\n');
+
+            downloadCSV(csv, 'moodflow-entries.csv');
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Close modal on outside click
+        document.getElementById('userModal').addEventListener('click', (e) => {
+            if (e.target.id === 'userModal') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
